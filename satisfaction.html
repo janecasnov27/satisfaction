@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบประเมินความพึงพอใจ รพ.สต.โนนนาจาน</title>
+    
+    <!-- Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* Modern Luxury Theme & Glassmorphism */
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            /* ปรับพื้นหลังเป็นโทนชมพูอ่อน ไล่ไปม่วงอ่อน และออกขาว */
+            --primary-bg: linear-gradient(135deg, #FFF0F5 0%, #F4E2FF 50%, #FDFBFF 100%);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-light: #ffffff;
+            --text-dark: #2d3748;
+            --text-main: #5d4a66; /* สีตัวอักษรหลักโทนม่วงเทา เพื่อให้อ่านง่ายบนพื้นสว่าง */
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: var(--primary-bg);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(100, 80, 120, 0.08); /* ปรับเงาให้ดูนุ่มนวลขึ้น */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 1rem 1rem 0 0;
+            margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        /* Forms & Inputs */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            border-radius: 0.75rem;
+        }
+        
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #DDA0DD;
+            box-shadow: 0 0 0 0.25rem rgba(221, 160, 221, 0.25);
+            color: var(--text-main);
+        }
+
+        .glass-input option {
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        /* Buttons */
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            border-radius: 2rem;
+            padding: 0.5rem 1.5rem;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #C026D3;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(192, 38, 211, 0.15);
+        }
+
+        .btn-primary-custom {
+            /* ปุ่มหลักเป็นโทนพาสเทลชมพู-ม่วง */
+            background: linear-gradient(45deg, #FF9A9E, #FECFEF);
+            border: none;
+            color: #5d4a66;
+            font-size: 1.2rem;
+            padding: 1rem 3rem;
+            border-radius: 3rem;
+            box-shadow: 0 10px 20px rgba(255, 154, 158, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(255, 154, 158, 0.5);
+            color: #5d4a66;
+        }
+
+        /* Charts Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Radio Buttons Custom */
+        .rating-group {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.5);
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+        }
+        .form-check-input:checked {
+            background-color: #DDA0DD;
+            border-color: #DDA0DD;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary-bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(192, 38, 211, 0.2);
+            border-top-color: #C026D3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Tables */
+        .glass-table {
+            color: var(--text-main);
+        }
+        .glass-table thead th {
+            border-bottom: 2px solid rgba(192, 38, 211, 0.2);
+            background: rgba(255,255,255,0.6);
+            color: var(--text-main);
+        }
+        .glass-table td {
+            border-bottom: 1px solid rgba(192, 38, 211, 0.1);
+            background: transparent;
+            color: var(--text-main);
+        }
+        
+        /* Utility */
+        .hidden { display: none !important; }
+        .text-gradient {
+            background: linear-gradient(to right, #FF6B6B, #C026D3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Overrides เพื่อให้สีข้อความรองรับกับพื้นหลังสว่างโดยไม่ต้องแก้ HTML */
+        .text-white {
+            color: var(--text-main) !important;
+        }
+        .btn-outline-light {
+            color: var(--text-main);
+            border-color: var(--text-main);
+        }
+        .btn-outline-light:hover {
+            background-color: var(--text-main);
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="spinner mb-3"></div>
+        <h4>กำลังโหลดข้อมูล...</h4>
+    </div>
+
+    <div class="container py-4">
+        
+        <!-- Header Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-gradient mb-2"><i class="fa-solid fa-hospital-user"></i> รพ.สต.โนนนาจาน</h1>
+            <p class="lead">ระบบประเมินความพึงพอใจผู้รับบริการอัจฉริยะ</p>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 1. DASHBOARD VIEW -->
+        <!-- ============================================== -->
+        <div id="view-dashboard">
+            
+            <!-- Start Survey Button -->
+            <div class="text-center mb-5">
+                <button class="btn btn-primary-custom" onclick="switchView('view-survey')">
+                    <i class="fa-solid fa-pen-to-square me-2"></i> เข้าสู่แบบประเมินความพึงพอใจ
+                </button>
+            </div>
+
+            <!-- Smart Filters -->
+            <div class="glass-card mb-4">
+                <div class="glass-header">
+                    <h5 class="mb-0"><i class="fa-solid fa-filter"></i> Smart Filters (กรองข้อมูลตามเวลาจริง)</h5>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-2 col-6">
+                        <select class="form-select glass-input" id="filter-gender" onchange="applyFilters()">
+                            <option value="all">เพศ (ทั้งหมด)</option>
+                            <option value="ชาย">ชาย</option>
+                            <option value="หญิง">หญิง</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <select class="form-select glass-input" id="filter-dept" onchange="applyFilters()">
+                            <option value="all">แผนก (ทั้งหมด)</option>
+                            <option value="ตรวจโรคทั่วไป">ตรวจโรคทั่วไป</option>
+                            <option value="ทันตกรรม">ทันตกรรม</option>
+                            <option value="ฝากครรภ์/วัคซีน">ฝากครรภ์/วัคซีน</option>
+                            <option value="แพทย์แผนไทย">แพทย์แผนไทย</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <select class="form-select glass-input" id="filter-rights" onchange="applyFilters()">
+                            <option value="all">สิทธิ์การรักษา (ทั้งหมด)</option>
+                            <option value="บัตรทอง">บัตรทอง (UC)</option>
+                            <option value="ประกันสังคม">ประกันสังคม</option>
+                            <option value="เบิกจ่ายตรง">เบิกจ่ายตรง (ข้าราชการ)</option>
+                            <option value="ชำระเงินเอง">ชำระเงินเอง</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <select class="form-select glass-input" id="filter-freq" onchange="applyFilters()">
+                            <option value="all">ความถี่ (ทั้งหมด)</option>
+                            <option value="ครั้งแรก">ครั้งแรก</option>
+                            <option value="1-3 ครั้ง/ปี">1-3 ครั้ง/ปี</option>
+                            <option value="มากกว่า 3 ครั้ง/ปี">มากกว่า 3 ครั้ง/ปี</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-12 text-end">
+                        <button class="btn btn-glass w-100" onclick="resetFilters()">
+                            <i class="fa-solid fa-rotate-right"></i> ล้างค่า
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="glass-card text-center text-white">
+                        <i class="fa-solid fa-users fa-3x mb-2" style="color: #FFD700;"></i>
+                        <h3 id="stat-total">0</h3>
+                        <p class="mb-0">จำนวนผู้ตอบแบบสอบถามทั้งหมด</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card text-center text-white">
+                        <i class="fa-solid fa-star fa-3x mb-2" style="color: #FFD700;"></i>
+                        <h3 id="stat-avg">0.00</h3>
+                        <p class="mb-0">คะแนนความพึงพอใจเฉลี่ยรวม</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card text-center text-white">
+                        <i class="fa-solid fa-trophy fa-3x mb-2" style="color: #FFD700;"></i>
+                        <h3 id="stat-best">-</h3>
+                        <p class="mb-0">ด้านที่พึงพอใจสูงสุด</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Button -->
+            <div class="text-end mb-3">
+                <button class="btn btn-glass" onclick="exportToWord()">
+                    <i class="fa-solid fa-file-word"></i> Export สรุปรายงาน (Word)
+                </button>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="row">
+                <div class="col-md-8 mb-4">
+                    <div class="glass-card h-100">
+                        <h5 class="text-center">คะแนนเฉลี่ยรายด้าน 5 มิติ</h5>
+                        <div class="chart-container"><canvas id="chartDimensions"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card h-100">
+                        <h5 class="text-center">สัดส่วนเพศ</h5>
+                        <div class="chart-container"><canvas id="chartGender"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card h-100">
+                        <h5 class="text-center">สิทธิ์การรักษา</h5>
+                        <div class="chart-container"><canvas id="chartRights"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card h-100">
+                        <h5 class="text-center">ความถี่ในการรับบริการ</h5>
+                        <div class="chart-container"><canvas id="chartFreq"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card h-100">
+                        <h5 class="text-center">แผนกที่ใช้บริการ</h5>
+                        <div class="chart-container"><canvas id="chartDept"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-12 mb-4">
+                    <div class="glass-card">
+                        <h5 class="text-center">อาชีพ 5 อันดับแรก</h5>
+                        <div class="chart-container" style="height: 250px;"><canvas id="chartOcc"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <button class="btn btn-sm btn-outline-light" onclick="switchView('view-login')" style="opacity: 0.5;">
+                    <i class="fa-solid fa-lock"></i> เจ้าหน้าที่เข้าสู่ระบบ
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 2. SURVEY FORM VIEW -->
+        <!-- ============================================== -->
+        <div id="view-survey" class="hidden">
+            <button class="btn btn-glass mb-3" onclick="switchView('view-dashboard')">
+                <i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก
+            </button>
+            
+            <form id="surveyForm" onsubmit="submitSurvey(event)">
+                
+                <!-- ส่วนที่ 1: ข้อมูลส่วนบุคคล -->
+                <div class="glass-card">
+                    <div class="glass-header"><h4>ส่วนที่ 1: ข้อมูลทั่วไป</h4></div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">เพศ <span class="text-danger">*</span></label>
+                            <select class="form-select glass-input" id="p_gender" required>
+                                <option value="">เลือกเพศ...</option>
+                                <option value="ชาย">ชาย</option><option value="หญิง">หญิง</option><option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">อายุ (ปี) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control glass-input" id="p_age" required min="1" max="120">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">อาชีพ <span class="text-danger">*</span></label>
+                            <select class="form-select glass-input" id="p_occupation" required>
+                                <option value="">เลือกอาชีพ...</option>
+                                <option value="รับราชการ/รัฐวิสาหกิจ">รับราชการ/รัฐวิสาหกิจ</option>
+                                <option value="พนักงานบริษัท">พนักงานบริษัท</option>
+                                <option value="ค้าขาย/ธุรกิจส่วนตัว">ค้าขาย/ธุรกิจส่วนตัว</option>
+                                <option value="รับจ้างทั่วไป">รับจ้างทั่วไป</option>
+                                <option value="เกษตรกร">เกษตรกร</option>
+                                <option value="นักเรียน/นักศึกษา">นักเรียน/นักศึกษา</option>
+                                <option value="พ่อบ้าน/แม่บ้าน/เกษียณ">พ่อบ้าน/แม่บ้าน/เกษียณ</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">สิทธิ์การรักษา <span class="text-danger">*</span></label>
+                            <select class="form-select glass-input" id="p_rights" required>
+                                <option value="">เลือกสิทธิ์...</option>
+                                <option value="บัตรทอง">บัตรทอง (UC)</option>
+                                <option value="ประกันสังคม">ประกันสังคม</option>
+                                <option value="เบิกจ่ายตรง">เบิกจ่ายตรง (ข้าราชการ)</option>
+                                <option value="ชำระเงินเอง">ชำระเงินเอง</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">แผนกที่รับบริการ <span class="text-danger">*</span></label>
+                            <select class="form-select glass-input" id="p_dept" required>
+                                <option value="">เลือกแผนก...</option>
+                                <option value="ตรวจโรคทั่วไป">ตรวจโรคทั่วไป</option>
+                                <option value="ทันตกรรม">ทันตกรรม</option>
+                                <option value="ฝากครรภ์/วัคซีน">ฝากครรภ์/วัคซีน</option>
+                                <option value="แพทย์แผนไทย">แพทย์แผนไทย</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ความถี่ในการรับบริการ <span class="text-danger">*</span></label>
+                            <select class="form-select glass-input" id="p_freq" required>
+                                <option value="">เลือกความถี่...</option>
+                                <option value="ครั้งแรก">ครั้งแรก</option>
+                                <option value="1-3 ครั้ง/ปี">1-3 ครั้ง/ปี</option>
+                                <option value="มากกว่า 3 ครั้ง/ปี">มากกว่า 3 ครั้ง/ปี</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 2: แบบประเมิน (สร้างด้วย JS) -->
+                <div id="questions-container"></div>
+
+                <!-- ส่วนที่ 3: ข้อเสนอแนะ -->
+                <div class="glass-card">
+                    <div class="glass-header"><h4>ส่วนที่ 3: ข้อเสนอแนะเพิ่มเติม</h4></div>
+                    <textarea class="form-control glass-input" id="comment" rows="3" placeholder="พิมพ์ข้อเสนอแนะของท่านที่นี่..."></textarea>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary-custom" id="btnSubmit">
+                        <i class="fa-solid fa-paper-plane"></i> ส่งแบบประเมิน
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 3. ADMIN LOGIN VIEW -->
+        <!-- ============================================== -->
+        <div id="view-login" class="hidden">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="glass-card text-center mt-5">
+                        <i class="fa-solid fa-user-shield fa-4x mb-3"></i>
+                        <h3>ระบบผู้ดูแลระบบ</h3>
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <input type="text" class="form-control glass-input mb-3" id="admin_user" placeholder="Username" required>
+                            <input type="password" class="form-control glass-input mb-3" id="admin_pass" placeholder="Password" required>
+                            <button type="submit" class="btn btn-glass w-100 mb-3" id="btnLogin">เข้าสู่ระบบ</button>
+                            <button type="button" class="btn btn-link text-white" onclick="switchView('view-dashboard')">ยกเลิก</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 4. ADMIN PANEL VIEW -->
+        <!-- ============================================== -->
+        <div id="view-admin" class="hidden">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2><i class="fa-solid fa-database"></i> ข้อมูลการประเมินทั้งหมด</h2>
+                <div>
+                    <button class="btn btn-glass" onclick="fetchData(true)"><i class="fa-solid fa-rotate"></i> รีเฟรช</button>
+                    <button class="btn btn-danger rounded-pill" onclick="logout()"><i class="fa-solid fa-power-off"></i> ออกจากระบบ</button>
+                </div>
+            </div>
+
+            <div class="glass-card" style="overflow-x: auto;">
+                <table class="table glass-table table-hover">
+                    <thead>
+                        <tr>
+                            <th>วัน-เวลา</th>
+                            <th>เพศ/อายุ</th>
+                            <th>แผนก</th>
+                            <th>คะแนนเฉลี่ย</th>
+                            <th>ข้อเสนอแนะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================== -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ============================================== -->
+    <script>
+        // ---------------------------------------------------------
+        // ตั้งค่า URL ของ Google Apps Script ของคุณที่นี่ (สำคัญมาก)
+        // ---------------------------------------------------------
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbyX6rhkSnkFCawny8Zzwchgz3M3zBHmWh92kxRmD3krxjCeBTbL1WN2EnlVQixQ_CVTVw/exec'; // ปล่อยว่างไว้เพื่อใช้ข้อมูลจำลอง หรือแทนที่ด้วย URL ของคุณเมื่อพร้อมใช้งาน
+        
+        let allRawData = [];
+        let filteredData = [];
+        let charts = {}; // เก็บ object กราฟ
+        const dimensionsInfo = [
+            "1. ด้านการเข้าถึงบริการ", 
+            "2. ด้านความรวดเร็ว", 
+            "3. ด้านบุคลากร/ผู้ให้บริการ", 
+            "4. ด้านสถานที่/สิ่งอำนวยความสะดวก", 
+            "5. ด้านความพึงพอใจโดยรวม"
+        ];
+
+        // กำหนดคำถาม (25 ข้อ)
+        const questions = [
+            // มิติ 1
+            ["ความสะดวกในการเดินทางมา รพ.สต.", "ป้ายบอกทาง/จุดบริการชัดเจน", "ความสะดวกของช่องทางรับบริการ", "มีข้อมูลข่าวสารบริการที่ชัดเจน", "เวลาเปิด-ปิดให้บริการเหมาะสม"],
+            // มิติ 2
+            ["ระยะเวลารอคอยก่อนรับบริการ", "ความรวดเร็วในขั้นตอนการตรวจ", "ความรวดเร็วในการรับยา/จ่ายเงิน", "ความรวดเร็วในการทำบัตรประวัติ", "โดยรวมใช้เวลาเหมาะสม"],
+            // มิติ 3
+            ["การต้อนรับและพูดจาที่สุภาพ", "ความเอาใจใส่และกระตือรือร้น", "การให้คำแนะนำและอธิบายชัดเจน", "ความรู้ความเชี่ยวชาญของเจ้าหน้าที่", "การแต่งกายสุภาพเรียบร้อย"],
+            // มิติ 4
+            ["ความสะอาดของห้องตรวจและบริเวณ", "ความเพียงพอของที่นั่งรอ", "ห้องน้ำสะอาดและเพียงพอ", "อุปกรณ์การแพทย์ดูสะอาดทันสมัย", "แสงสว่างและการระบายอากาศที่ดี"],
+            // มิติ 5
+            ["ความเชื่อมั่นในผลการรักษา", "คุณภาพยาที่ได้รับ", "รู้สึกคุ้มค่าและพึงพอใจ", "ยินดีแนะนำให้ผู้อื่นมาใช้บริการ", "ภาพรวมท่านให้คะแนน รพ.สต. เท่าใด"]
+        ];
+
+        // Global Chart Defaults for light background
+        Chart.defaults.color = '#5d4a66';
+        Chart.defaults.borderColor = 'rgba(0, 0, 0, 0.05)';
+
+        // เริ่มต้นการทำงาน
+        window.onload = () => {
+            generateSurveyHTML();
+            fetchData();
+        };
+
+        // สลับหน้าจอ
+        function switchView(viewId) {
+            document.querySelectorAll('body > .container > div[id^="view-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        // ==============================================
+        // DATA FETCHING & FILTERING
+        // ==============================================
+        async function fetchData(forceRefresh = false) {
+            if(!forceRefresh) showLoader();
+            try {
+                // หากยังไม่ได้ใส่ GAS_URL จริง ให้แสดงกราฟข้อมูลจำลอง (Mock) เพื่อให้ดู UI ได้
+                if (GAS_URL.includes('YOUR_GOOGLE_SCRIPT_URL_HERE') || GAS_URL === '') {
+                    console.log("ใช้ข้อมูลจำลองเนื่องจากยังไม่ได้ตั้งค่า GAS_URL");
+                    allRawData = generateMockData();
+                    filteredData = [...allRawData];
+                    updateDashboard();
+                    hideLoader();
+                    return;
+                }
+
+                const response = await fetch(GAS_URL);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // แถวที่ 0 คือ Header, เริ่มเอาแถว 1
+                    allRawData = result.data.slice(1);
+                    filteredData = [...allRawData];
+                    updateDashboard();
+                    renderAdminTable();
+                }
+            } catch (error) {
+                console.warn("ไม่สามารถดึงข้อมูลจาก GAS ได้ ระบบจะแสดงผลด้วยข้อมูลจำลอง (Mock Data) แทน:", error.message);
+                
+                // โหลดข้อมูลจำลองเมื่อเชื่อมต่อไม่ได้
+                 allRawData = generateMockData();
+                 filteredData = [...allRawData];
+                 updateDashboard();
+            } finally {
+                hideLoader();
+            }
+        }
+
+        function applyFilters() {
+            const fGen = document.getElementById('filter-gender').value;
+            const fDept = document.getElementById('filter-dept').value;
+            const fRight = document.getElementById('filter-rights').value;
+            const fFreq = document.getElementById('filter-freq').value;
+
+            filteredData = allRawData.filter(row => {
+                // อิงจาก Index ของ Column ใน Sheet: 1=เพศ, 3=แผนก, 4=ความถี่, 5=สิทธิ์
+                const matchGen = (fGen === 'all') || (row[1] === fGen);
+                const matchDept = (fDept === 'all') || (row[3] === fDept);
+                const matchRight = (fRight === 'all') || (row[5] === fRight);
+                const matchFreq = (fFreq === 'all') || (row[4] === fFreq);
+                return matchGen && matchDept && matchRight && matchFreq;
+            });
+
+            updateDashboard();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-gender').value = 'all';
+            document.getElementById('filter-dept').value = 'all';
+            document.getElementById('filter-rights').value = 'all';
+            document.getElementById('filter-freq').value = 'all';
+            filteredData = [...allRawData];
+            updateDashboard();
+        }
+
+        // ==============================================
+        // DASHBOARD & CHARTS LOGIC
+        // ==============================================
+        function updateDashboard() {
+            const total = filteredData.length;
+            document.getElementById('stat-total').innerText = total;
+
+            if (total === 0) {
+                document.getElementById('stat-avg').innerText = "0.00";
+                document.getElementById('stat-best').innerText = "-";
+                // สามารถเคลียร์กราฟได้ถ้าต้องการ
+                return;
+            }
+
+            // คำนวณคะแนนเฉลี่ยแต่ละมิติ
+            // Index ข้อ 1 ถึง 25 คือ 7 ถึง 31
+            let dimSums = [0, 0, 0, 0, 0];
+            let totalScores = 0;
+
+            filteredData.forEach(row => {
+                for(let i=0; i<5; i++) {
+                    let sum = 0;
+                    for(let j=0; j<5; j++) {
+                        sum += Number(row[7 + (i*5) + j]) || 0;
+                    }
+                    dimSums[i] += (sum / 5); // เฉลี่ยรายคน
+                }
+            });
+
+            let dimAvgs = dimSums.map(sum => sum / total);
+            let overallAvg = dimAvgs.reduce((a,b)=>a+b, 0) / 5;
+            document.getElementById('stat-avg').innerText = overallAvg.toFixed(2);
+
+            let bestDimIndex = dimAvgs.indexOf(Math.max(...dimAvgs));
+            document.getElementById('stat-best').innerText = `ด้านที่ ${bestDimIndex + 1}`;
+
+            // เตรียมข้อมูลกราฟอื่นๆ
+            const genders = countOccurrences(filteredData, 1);
+            const rights = countOccurrences(filteredData, 5);
+            const freqs = countOccurrences(filteredData, 4);
+            const depts = countOccurrences(filteredData, 3);
+            
+            // อาชีพ (Top 5) - Index 6
+            let occCounts = countOccurrences(filteredData, 6);
+            let sortedOccs = Object.entries(occCounts).sort((a,b) => b[1] - a[1]).slice(0,5);
+            let occLabels = sortedOccs.map(i => i[0]);
+            let occData = sortedOccs.map(i => i[1]);
+
+            // วาดกราฟ
+            renderChart('chartDimensions', 'bar', ['การเข้าถึง', 'ความรวดเร็ว', 'บุคลากร', 'สถานที่', 'ความมั่นใจ'], dimAvgs, 'คะแนนเฉลี่ย (เต็ม 5)', ['#FFD700', '#FF6B6B', '#C026D3', '#7E22CE', '#4bc0c8']);
+            renderChart('chartGender', 'pie', Object.keys(genders), Object.values(genders), 'เพศ', ['#4bc0c8', '#FF6B6B', '#C026D3']);
+            renderChart('chartRights', 'doughnut', Object.keys(rights), Object.values(rights), 'สิทธิ์', ['#FFD700', '#FF6B6B', '#C026D3', '#7E22CE']);
+            renderChart('chartFreq', 'bar', Object.keys(freqs), Object.values(freqs), 'จำนวนคน', ['#4bc0c8']);
+            renderChart('chartDept', 'bar', Object.keys(depts), Object.values(depts), 'จำนวนคน', ['#C026D3'], true); // Horizontal
+            renderChart('chartOcc', 'bar', occLabels, occData, 'จำนวนคน', ['#FFD700'], true);
+        }
+
+        function countOccurrences(data, colIndex) {
+            let counts = {};
+            data.forEach(row => {
+                let val = row[colIndex] || "ไม่ระบุ";
+                counts[val] = (counts[val] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function renderChart(canvasId, type, labels, data, datasetLabel, colors, isHorizontal = false) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            if (charts[canvasId]) {
+                charts[canvasId].destroy();
+            }
+
+            let options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: type === 'pie' || type === 'doughnut' ? 'bottom' : 'none',
+                        labels: { color: '#5d4a66' }
+                    }
+                }
+            };
+
+            if (type === 'bar') {
+                options.indexAxis = isHorizontal ? 'y' : 'x';
+                options.scales = {
+                    y: { beginAtZero: true, ticks: { color: '#5d4a66' } },
+                    x: { ticks: { color: '#5d4a66' } }
+                };
+                // ถ้าเป็นคะแนนเฉลี่ย ให้ Max เป็น 5
+                if(canvasId === 'chartDimensions') {
+                    if(isHorizontal) options.scales.x.max = 5;
+                    else options.scales.y.max = 5;
+                }
+            }
+
+            charts[canvasId] = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: datasetLabel,
+                        data: data,
+                        backgroundColor: colors.length > 1 ? colors : colors[0],
+                        borderWidth: 1,
+                        borderColor: 'rgba(255,255,255,0.8)'
+                    }]
+                },
+                options: options
+            });
+        }
+
+        // ==============================================
+        // SURVEY FORM LOGIC
+        // ==============================================
+        function generateSurveyHTML() {
+            const container = document.getElementById('questions-container');
+            let html = '';
+            let qIndex = 1;
+
+            questions.forEach((dim, dimIdx) => {
+                html += `
+                <div class="glass-card">
+                    <div class="glass-header"><h4>${dimensionsInfo[dimIdx]}</h4></div>
+                    <div class="table-responsive">
+                        <table class="table glass-table table-borderless align-middle">
+                            <thead>
+                                <tr class="text-center text-white" style="font-size:0.9rem;">
+                                    <th class="text-start" style="width: 50%;">หัวข้อประเมิน</th>
+                                    <th>1<br><small>น้อยที่สุด</small></th>
+                                    <th>2<br><small>น้อย</small></th>
+                                    <th>3<br><small>ปานกลาง</small></th>
+                                    <th>4<br><small>มาก</small></th>
+                                    <th>5<br><small>มากที่สุด</small></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                dim.forEach((q, i) => {
+                    html += `<tr>
+                        <td>${qIndex}. ${q}</td>`;
+                    for(let score=1; score<=5; score++) {
+                        html += `<td class="text-center">
+                            <input class="form-check-input" type="radio" name="q${qIndex}" value="${score}" required style="transform: scale(1.5);">
+                        </td>`;
+                    }
+                    html += `</tr>`;
+                    qIndex++;
+                });
+                html += `</tbody></table></div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        async function submitSurvey(e) {
+            e.preventDefault();
+            
+            // Gather Personal Data
+            const personal = {
+                gender: document.getElementById('p_gender').value,
+                age: document.getElementById('p_age').value,
+                occupation: document.getElementById('p_occupation').value,
+                rights: document.getElementById('p_rights').value,
+                department: document.getElementById('p_dept').value,
+                frequency: document.getElementById('p_freq').value
+            };
+
+            // Gather Scores
+            let scores = [];
+            for(let i=1; i<=25; i++) {
+                const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                scores.push(checked ? parseInt(checked.value) : 0);
+            }
+
+            const comment = document.getElementById('comment').value;
+
+            const payload = {
+                action: 'saveSurvey',
+                data: { personal, scores, comment }
+            };
+
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner-border spinner-border-sm"></div> กำลังบันทึก...';
+
+            try {
+                if (GAS_URL === '' || GAS_URL.includes('YOUR_GOOGLE_SCRIPT_URL_HERE')) throw new Error("ยังไม่ได้ตั้งค่า GAS_URL");
+
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                
+                if(result.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ขอบคุณที่ร่วมประเมิน',
+                        text: 'ระบบบันทึกข้อมูลของท่านเรียบร้อยแล้ว',
+                        confirmButtonColor: '#C026D3'
+                    }).then(() => {
+                        document.getElementById('surveyForm').reset();
+                        switchView('view-dashboard');
+                        fetchData(true); // รีเฟรชข้อมูล
+                    });
+                } else {
+                    Swal.fire('เกิดข้อผิดพลาด', result.message, 'error');
+                }
+            } catch (error) {
+                console.warn("บันทึกข้อมูลจำลองแทน:", error.message);
+                // Simulation for demonstration
+                Swal.fire({icon:'success', title:'จำลองการบันทึกสำเร็จ', text:'(ระบบทำงานในโหมดจำลองเนื่องจากยังไม่ได้เชื่อมต่อฐานข้อมูล)'});
+                document.getElementById('surveyForm').reset();
+                switchView('view-dashboard');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> ส่งแบบประเมิน';
+            }
+        }
+
+        // ==============================================
+        // ADMIN LOGIC
+        // ==============================================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('admin_user').value;
+            const p = document.getElementById('admin_pass').value;
+            const btn = document.getElementById('btnLogin');
+            
+            btn.disabled = true;
+            btn.innerText = "กำลังตรวจสอบ...";
+
+            try {
+                 if (GAS_URL === '' || GAS_URL.includes('YOUR_GOOGLE_SCRIPT_URL_HERE')) {
+                    if(u==='admin' && p==='1234') {
+                        switchView('view-admin');
+                        renderAdminTable();
+                    } else {
+                        Swal.fire('ผิดพลาด', 'รหัสไม่ถูกต้อง (ลอง admin/1234)', 'error');
+                    }
+                    return;
+                }
+
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({action: 'login', username: u, password: p})
+                });
+                const result = await res.json();
+
+                if(result.status === 'success') {
+                    document.getElementById('loginForm').reset();
+                    switchView('view-admin');
+                    renderAdminTable();
+                } else {
+                    Swal.fire('เข้าสู่ระบบล้มเหลว', result.message, 'error');
+                }
+            } catch(e) {
+                console.warn("เข้าสู่ระบบจำลอง:", e.message);
+                if(u==='admin' && p==='1234') {
+                    switchView('view-admin');
+                    renderAdminTable();
+                } else {
+                    Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ รหัสจำลองคือ admin/1234', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "เข้าสู่ระบบ";
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+            
+            // ใช้ allRawData เสมอในหน้า Admin และเรียงจากใหม่ไปเก่า
+            const reversedData = [...allRawData].reverse();
+
+            reversedData.forEach(row => {
+                // คำนวณคะแนนเฉลี่ยแถวนี้
+                let sum = 0;
+                for(let i=7; i<=31; i++) sum += (Number(row[i]) || 0);
+                let avg = (sum / 25).toFixed(2);
+                
+                let dateStr = new Date(row[0]).toLocaleString('th-TH');
+                let id = row[33]; // Column ID
+
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${dateStr}</td>
+                    <td>${row[1]} / ${row[2]} ปี</td>
+                    <td>${row[3]}</td>
+                    <td><span class="badge bg-warning text-dark">${avg}</span></td>
+                    <td><small>${row[32] || '-'}</small></td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="deleteRecord('${id}')">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function deleteRecord(id) {
+            if(!id) return Swal.fire('Error','ไม่พบ ID อ้างอิง','error');
+
+            const confirm = await Swal.fire({
+                title: 'ยืนยันการลบ?',
+                text: "ข้อมูลจะถูกลบถาวร ไม่สามารถกู้คืนได้",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'ใช่, ลบเลย!',
+                cancelButtonText: 'ยกเลิก'
+            });
+
+            if(confirm.isConfirmed) {
+                showLoader();
+                try {
+                     if (GAS_URL === '' || GAS_URL.includes('YOUR_GOOGLE_SCRIPT_URL_HERE')) {
+                        allRawData = allRawData.filter(r => r[33] !== id);
+                        renderAdminTable();
+                        Swal.fire('ลบแล้ว!', 'ข้อมูลจำลองถูกลบแล้ว', 'success');
+                        hideLoader();
+                        return;
+                    }
+
+                    const res = await fetch(GAS_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({action: 'delete', id: id})
+                    });
+                    const result = await res.json();
+                    
+                    if(result.status === 'success') {
+                        Swal.fire('ลบสำเร็จ!', '', 'success');
+                        fetchData(true); // โหลดข้อมูลใหม่ทั้งหมด
+                    } else {
+                        Swal.fire('ลบไม่สำเร็จ', result.message, 'error');
+                    }
+                } catch(e) {
+                    Swal.fire('เกิดข้อผิดพลาด', '', 'error');
+                } finally {
+                    hideLoader();
+                }
+            }
+        }
+
+        function logout() {
+            switchView('view-dashboard');
+            Swal.fire({
+                icon: 'success',
+                title: 'ออกจากระบบเรียบร้อย',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // ==============================================
+        // EXPORT TO WORD
+        // ==============================================
+        function exportToWord() {
+            const total = document.getElementById('stat-total').innerText;
+            const avg = document.getElementById('stat-avg').innerText;
+            const best = document.getElementById('stat-best').innerText;
+            
+            let content = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Export HTML to Word</title>
+                <style>
+                    body { font-family: 'TH SarabunPSK', sans-serif; font-size: 16pt; }
+                    h1 { text-align: center; font-size: 20pt; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 20px;}
+                    th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                </style>
+                </head><body>
+                <h1>รายงานสรุปผลการประเมินความพึงพอใจ</h1>
+                <h2>โรงพยาบาลส่งเสริมสุขภาพตำบลโนนนาจาน</h2>
+                <p>วันที่พิมพ์รายงาน: ${new Date().toLocaleDateString('th-TH')}</p>
+                <hr>
+                <h3>1. ข้อมูลภาพรวม</h3>
+                <ul>
+                    <li>จำนวนผู้ตอบแบบสอบถามทั้งหมด: <b>${total}</b> คน</li>
+                    <li>คะแนนเฉลี่ยรวมทุกด้าน: <b>${avg}</b> (เต็ม 5)</li>
+                    <li>ด้านที่ได้รับความพึงพอใจสูงสุด: <b>${best}</b></li>
+                </ul>
+                <br>
+                <h3>2. ข้อเสนอแนะเพิ่มเติม (ล่าสุด 10 รายการ)</h3>
+                <table>
+                    <tr><th>วัน-เวลา</th><th>ข้อเสนอแนะ</th></tr>
+            `;
+
+            // ดึงข้อเสนอแนะ
+            let comments = filteredData.filter(row => row[32] && row[32].trim() !== '').slice(-10);
+            if(comments.length === 0) content += `<tr><td colspan="2">- ไม่มีข้อเสนอแนะ -</td></tr>`;
+            
+            comments.forEach(row => {
+                content += `<tr><td>${new Date(row[0]).toLocaleDateString('th-TH')}</td><td>${row[32]}</td></tr>`;
+            });
+
+            content += `</table></body></html>`;
+
+            // Create Blob and Download
+            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Survey_Report.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ==============================================
+        // UTILS
+        // ==============================================
+        function showLoader() { document.getElementById('loader').classList.remove('hidden'); }
+        function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
+
+        // Mock data generator for testing UI before GAS is ready
+        function generateMockData() {
+            let mock = [];
+            const depts = ["ตรวจโรคทั่วไป", "ทันตกรรม", "ฝากครรภ์/วัคซีน", "แพทย์แผนไทย"];
+            const rights = ["บัตรทอง", "ประกันสังคม", "ชำระเงินเอง"];
+            const occs = ["รับจ้างทั่วไป", "เกษตรกร", "พนักงานบริษัท", "ข้าราชการ"];
+            for(let i=0; i<50; i++) {
+                let row = [
+                    new Date().toISOString(),
+                    Math.random() > 0.5 ? "ชาย" : "หญิง",
+                    Math.floor(Math.random() * 40) + 20,
+                    depts[Math.floor(Math.random() * depts.length)],
+                    "1-3 ครั้ง/ปี",
+                    rights[Math.floor(Math.random() * rights.length)],
+                    occs[Math.floor(Math.random() * occs.length)]
+                ];
+                for(let j=0; j<25; j++) { row.push(Math.floor(Math.random() * 2) + 4); } // scores 4-5
+                row.push("บริการดีมากครับ"); // comment
+                row.push("IDMOCK"+i); // ID
+                mock.push(row);
+            }
+            return mock;
+        }
+
+    </script>
+</body>
+</html>
